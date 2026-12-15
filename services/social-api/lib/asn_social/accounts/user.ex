@@ -77,6 +77,17 @@ defmodule AsnSocial.Accounts.User do
     }
   end
 
+  @spec provisioning_view(t()) :: map()
+  def provisioning_view(%__MODULE__{} = user) do
+    %{
+      user_id: user.id,
+      username: user.username,
+      display_name: user.display_name,
+      status: Atom.to_string(user.status),
+      created_at: iso8601(user.created_at)
+    }
+  end
+
   defp iso8601(nil), do: nil
   defp iso8601(%DateTime{} = value), do: DateTime.to_iso8601(value)
 

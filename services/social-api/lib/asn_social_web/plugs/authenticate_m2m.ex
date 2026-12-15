@@ -10,12 +10,15 @@ defmodule AsnSocialWeb.Plugs.AuthenticateM2M do
   def init(opts), do: opts
 
   @spec call(Plug.Conn.t(), keyword()) :: Plug.Conn.t()
-  def call(conn, _opts) do
+  def call(conn, opts) do
     config = Application.get_env(:asn_social, :auth, [])
+    # Per-operation scope (e.g. social:users:write on provisioning);
+    # defaults to the configured authorization-read scope.
+    required_scope = Keyword.get(opts, :scope) || Keyword.get(config, :required_scope)
 
     with {:ok, token} <- bearer_token(conn),
          {:ok, claims} <- Token.verify(token),
-         :ok <- authorize_scope(claims, Keyword.get(config, :required_scope)) do
+         :ok <- authorize_scope(claims, required_scope) do
       assign(conn, :m2m_credential, claims)
     else
       {:error, :jwks_unavailable} ->

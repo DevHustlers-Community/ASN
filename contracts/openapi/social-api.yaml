@@ -3,8 +3,9 @@ info:
   title: ASN Social API
   version: 1.0.0
   description: >
-    Internal Social authorization and health endpoints for the first Elixir
-    vertical slice. Public Social resource APIs will be added additively.
+    Internal Social authorization, account provisioning, and health
+    endpoints for the first Elixir vertical slice. Public Social resource
+    APIs will be added additively.
 servers:
   - url: /
 tags:
@@ -66,7 +67,44 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '503': { $ref: '#/components/responses/AuthUnavailable' }
+  /internal/v1/users:
+    post:
+      tags: [internal]
+      operationId: provisionUser
+      summary: Provision an account from the upstream identity (idempotent)
+      description: >
+        Called by the Auth0 Action after signup with an M2M token carrying
+        the social:users:write scope. Creates the account and its
+        user.created outbox event in one transaction. Idempotent on
+        auth0_sub: a replay (including an Auth0 Action retry) returns the
+        existing account with 200 and writes no second event. Privileged
+        fields (status, session cutoffs, deletion timestamps) are never
+        accepted here; new accounts start active.
+      security:
+        - socialM2M: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProvisionUserRequest' }
+      responses:
+        '201':
+          description: New account provisioned.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProvisionedUser' }
+        '200':
+          description: Account already provisioned for this auth0_sub.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProvisionedUser' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+        '503': { $ref: '#/components/responses/AuthUnavailable' }
 components:
   securitySchemes:
     socialM2M:
@@ -74,8 +112,10 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: >
-        Auth0 M2M JWT with the Social API audience and the
-        social:authorization:read scope. User access tokens are not accepted.
+        Auth0 M2M JWT with the Social API audience; the required scope is
+        per operation (social:authorization:read for the authorization
+        lookup, social:users:write for provisioning). User access tokens
+        are not accepted.
   parameters:
     UserId:
       name: user_id
@@ -95,6 +135,31 @@ components:
         sessions_valid_after:
           type: [string, 'null']
           format: date-time
+    ProvisionUserRequest:
+      type: object
+      additionalProperties: false
+      required: [auth0_sub, username]
+      properties:
+        auth0_sub: { type: string, minLength: 1, maxLength: 255 }
+        username: { type: string, minLength: 1, maxLength: 30 }
+        display_name: { type: [string, 'null'], maxLength: 80 }
+        bio: { type: [string, 'null'] }
+        avatar_key: { type: [string, 'null'] }
+        cover_key: { type: [string, 'null'] }
+        signup_country: { type: [string, 'null'] }
+        device_type: { type: [string, 'null'] }
+    ProvisionedUser:
+      type: object
+      additionalProperties: false
+      required: [user_id, username, display_name, status, created_at]
+      properties:
+        user_id: { type: string, format: uuid }
+        username: { type: string }
+        display_name: { type: [string, 'null'] }
+        status:
+          type: string
+          enum: [active, suspended, banned, pending_deletion]
+        created_at: { type: string, format: date-time }
     Problem:
       type: object
       description: RFC 9457 Problem Details with a stable Social error code.
@@ -106,6 +171,17 @@ components:
         code: { type: string }
         detail: { type: string }
         request_id: { type: string }
+        errors:
+          type: array
+          description: Per-field validation errors (422 responses only).
+          items:
+            type: object
+            additionalProperties: false
+            required: [path, code, detail]
+            properties:
+              path: { type: string }
+              code: { type: string }
+              detail: { type: string }
   responses:
     Unauthorized:
       description: Missing, invalid, or expired M2M token.
@@ -122,8 +198,28 @@ components:
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
+    BadRequest:
+      description: Malformed request body or unknown fields.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Conflict:
+      description: Username is already taken by a different account.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    UnprocessableEntity:
+      description: Field validation failed; per-field errors are included.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    AuthUnavailable:
+      description: The JWKS authentication dependency is unavailable.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
     ServiceUnavailable:
-      description: A required dependency, such as JWKS or PostgreSQL, is unavailable.
+      description: A required dependency, such as the database, is unavailable.
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
