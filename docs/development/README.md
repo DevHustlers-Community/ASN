@@ -6,6 +6,7 @@
 | [`local-environment.md`](local-environment.md) | Databases, roles, ports, env vars, compose lifecycle |
 | [`elixir-services.md`](elixir-services.md) | Shared Elixir/OTP, Phoenix, Ecto, and config conventions |
 | [`testing.md`](testing.md) | Test layers, database isolation, commands, failure paths |
+| [`next-steps-plan.md`](next-steps-plan.md) | Sequenced phases after `2b755d8`: security remediation, hygiene, Social provisioning/relay, Chat consumer, abuse controls, KeyPackage claim, conversations, moderation ADR, client generation |
 | [`chat-contract-slice-one.html`](chat-contract-slice-one.html) · [`chat-contract-slice-one.pdf`](chat-contract-slice-one.pdf) | Illustrated English reference for the Chat contract slice one (REST, events, `chat_db` model) |
 | `coding-conventions.md` | Planned: cross-language naming and review conventions |
 
