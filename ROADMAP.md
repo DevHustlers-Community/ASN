@@ -21,6 +21,11 @@ Status is tracked here; completed items move to the changelog.
 
 ## Next (recommended order)
 
+Sequenced execution plan with gates and exit criteria:
+[`docs/development/next-steps-plan.md`](docs/development/next-steps-plan.md).
+Its Phase 0 (security remediation) and Phase 1 (repository hygiene) are
+done; the list below remains the feature order.
+
 1. [ ] **Social account provisioning and event relay** — Auth0 Action/provisioning contract, remaining `user.*` events, and the Social outbox relay.
 2. [ ] **Chat production authorization and projection consumer** — short-lived M2M token provider plus idempotent `user.*` consumption into `chat_users`, with Social → broker → Chat integration tests.
 3. [ ] **Chat abuse controls and block propagation** — service-level rate limits, device quotas, a block/ban propagation ADR, Social block events, and the Chat `blocks/` projection.
