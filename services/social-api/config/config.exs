@@ -18,6 +18,14 @@ config :asn_social, :auth,
 
 config :asn_social, :request_limits, max_body_bytes: 262_144
 
+# Transactional-outbox relay to the broker (ADR 0008 §5). Disabled under the
+# test sandbox in test.exs; relay logic is exercised by direct invocation
+# with an injected HTTP client.
+config :asn_social, :events_relay,
+  enabled: true,
+  interval_ms: 1_000,
+  publish_timeout_ms: 5_000
+
 config :asn_social, AsnSocialWeb.Endpoint,
   url: [host: "localhost"],
   adapter: Bandit.PhoenixAdapter,

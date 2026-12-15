@@ -5,8 +5,8 @@ communication.
 
 > Status: architecture and incremental service scaffolding. The Social, Chat,
 > and Event broker apps compile and run locally against PostgreSQL 18. Social
-> exposes the internal account-authorization endpoint and writes `user.created`
-> outbox events. Chat exposes authenticated device and KeyPackage operations;
+> exposes the internal account-authorization and idempotent provisioning
+> endpoints and relays `user.created` outbox events to the broker. Chat exposes authenticated device and KeyPackage operations;
 > conversations and messages remain contract-only. The event-broker OpenAPI
 > contract, shared event envelope, and service migrations exist. Moderation,
 > mobile, admin, and generated clients are not implemented yet. The current

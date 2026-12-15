@@ -64,6 +64,27 @@ defmodule AsnSocial.Events.Outbox do
     |> Repo.insert()
   end
 
+  @doc """
+  The next unpublished batch in per-aggregate version order. The relay must
+  not publish version N+1 for an aggregate before N is definitively accepted,
+  so it stops that aggregate at the first non-acceptance.
+  """
+  @spec unpublished(pos_integer()) :: [%__MODULE__{}]
+  def unpublished(limit \\ 100) do
+    Repo.all(
+      from o in __MODULE__,
+        where: is_nil(o.published_at),
+        order_by: [
+          asc: o.aggregate_type,
+          asc: o.aggregate_id,
+          asc: o.aggregate_version,
+          asc: o.created_at,
+          asc: o.id
+        ],
+        limit: ^limit
+    )
+  end
+
   @spec mark_published(String.t()) :: :ok
   def mark_published(id) do
     Repo.update_all(

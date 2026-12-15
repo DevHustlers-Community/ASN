@@ -79,6 +79,14 @@ Depends on: Phase 0. Contract-first (AGENTS.md §6.4); no ADR needed —
 ADR 0016 already specifies the Auth0 Action that injects the namespaced
 `user_id` claim, and ADR 0018 settles the Social runtime.
 
+**Status (2026-12-15):** first slice landed — provisioning contract
+(`POST /internal/v1/users`, M2M `social:users:write`, idempotent on
+`auth0_sub`), endpoint implementation, and `AsnSocial.Events.Relay`
+publishing `user.created`. Remaining in this phase: the other `user.*`
+lifecycle events and contracts when their transitions are implemented
+(no payloads invented ahead of them), seeding the Social producer
+credential in `broker_db`, and the broker-acceptance e2e (Phase 3).
+
 1. **Contract.** Extend `contracts/openapi/social-api.yaml` with the
    provisioning endpoint(s) and keep the Swagger viewer in sync; add
    `contracts/events/social/` schemas for the remaining `user.*` events

@@ -18,6 +18,8 @@ config :asn_social, AsnSocialWeb.Endpoint,
     ),
   server: false
 
+config :asn_social, :events_relay, enabled: false, interval_ms: 1_000, publish_timeout_ms: 5_000
+
 config :logger, level: :warning
 
 config :phoenix, :plug_init_mode, :runtime
