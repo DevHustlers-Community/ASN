@@ -29,7 +29,7 @@ defmodule AsnSocial.MixProject do
       {:phoenix, "~> 1.8.16"},
       {:phoenix_ecto, "~> 4.5"},
       {:ecto_sql, "~> 3.14"},
-      {:postgrex, "~> 0.22.0"},
+      {:postgrex, "~> 0.23.0"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
       {:jason, "~> 1.4"},
