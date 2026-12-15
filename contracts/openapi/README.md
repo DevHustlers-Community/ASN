@@ -27,8 +27,9 @@ field without an `info.version` bump on pull requests. Client generation drift
 checks are not implemented yet.
 
 **Status:** the Social API contract has landed for its first internal slice
-([`social-api.yaml`](social-api.yaml)): health/readiness and the M2M-protected
-account authorization endpoint. The Moderation API contract is not written yet.
+([`social-api.yaml`](social-api.yaml)): health/readiness, the M2M-protected
+account authorization endpoint, and the idempotent M2M account-provisioning
+endpoint. The Moderation API contract is not written yet.
 The event-broker contract has landed
 ([`event-broker-api.yaml`](event-broker-api.yaml)) with the broker paths
 decided by ADR 0008 (`/v1/...`, which intentionally differs from the `/api/v1`

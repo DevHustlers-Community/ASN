@@ -18,6 +18,7 @@ Status is tracked here; completed items move to the changelog.
 - [x] Cross-service E2E hardening: dedicated test databases, destructive-operation guards, and a contract-valid event from the real Chat devices context
 - [x] Social API runtime decision ([ADR 0018](docs/decisions/0018-social-api-elixir-phoenix-ecto.md)): Elixir + Phoenix API-only + Ecto with a performance/query-optimization contract
 - [x] Social API internal slice: users/account status, M2M-protected authorization endpoint, transactional outbox, and `user.created` event
+- [x] Social account provisioning (idempotent on `auth0_sub`, M2M `social:users:write`) and Social outbox relay to the broker (next-steps plan Phase 2, first slice)
 
 ## Next (recommended order)
 
@@ -26,7 +27,7 @@ Sequenced execution plan with gates and exit criteria:
 Its Phase 0 (security remediation) and Phase 1 (repository hygiene) are
 done; the list below remains the feature order.
 
-1. [ ] **Social account provisioning and event relay** — Auth0 Action/provisioning contract, remaining `user.*` events, and the Social outbox relay.
+1. [ ] **Remaining Social `user.*` lifecycle events** — provisioning endpoint and relay are done (see Done); next are `user.updated` / `user.status_changed` / deletion-lifecycle events with their transitions and contracts.
 2. [ ] **Chat production authorization and projection consumer** — short-lived M2M token provider plus idempotent `user.*` consumption into `chat_users`, with Social → broker → Chat integration tests.
 3. [ ] **Chat abuse controls and block propagation** — service-level rate limits, device quotas, a block/ban propagation ADR, Social block events, and the Chat `blocks/` projection.
 4. [ ] **Chat KeyPackage claim** — atomic one-time claim and concurrency tests after `blocks/` and rate limiting exist ([ADR 0017](docs/decisions/0017-keypackage-storage-before-library-gate.md)).
