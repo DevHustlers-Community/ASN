@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-HEX_SERVICES = ("services/event-broker", "services/chat-service")
+HEX_SERVICES = ("services/event-broker", "services/chat-service", "services/social-api")
 HEX_ADVISORY_MARKERS = (
     "Found packages with security advisories",
     "Advisories:",
